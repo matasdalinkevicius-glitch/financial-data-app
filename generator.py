@@ -1,5 +1,4 @@
 import numpy as np
-
 assets={
 "Stock A":{"yearly_growth":0.15, "yearly_volatility": 0.33, "market_weight": 0.8},
 "Stock B":{"yearly_growth":0.07, "yearly_volatility": 0.15, "market_weight": 0.9},
@@ -12,18 +11,21 @@ assets={
 }
 
 TRADING_DAYS=252
-settings=assets["Stock C"]
-
-daily_growth= settings["yearly_growth"] / TRADING_DAYS
-daily_volatility= settings["yearly_volatility"] / (TRADING_DAYS**0.5)
-
-print(daily_growth)
-print(daily_volatility)
-
+DAYS= 3 * TRADING_DAYS
 rng = np.random.default_rng(42)
-draw = rng.standard_normal()
+all_prices = {}
 
-day_return = daily_growth + daily_volatility * draw
+for name in assets:
+    settings = assets[name]
 
-print(draw)
-print(day_return)
+    daily_growth = settings["yearly_growth"] / TRADING_DAYS
+    daily_volatility = settings["yearly_volatility"] / (TRADING_DAYS**0.5)
+
+    draws = rng.standard_normal(DAYS)
+    returns = daily_growth + daily_volatility * draws
+    prices = 100 * np.cumprod(1 + returns)
+
+    all_prices[name] = prices
+
+    measured = returns.std() * TRADING_DAYS**0.5
+    print(name, round(measured, 3), round(prices[-1], 2))
