@@ -1,4 +1,6 @@
 import numpy as np
+import pandas as pd
+
 assets={
 "Stock A":{"yearly_growth":0.15, "yearly_volatility": 0.33, "market_weight": 0.8},
 "Stock B":{"yearly_growth":0.07, "yearly_volatility": 0.15, "market_weight": 0.9},
@@ -47,3 +49,10 @@ for name in assets:
     
 print(np.corrcoef(all_returns["Stock A"], all_returns["Stock B"])[0, 1])
 print(np.corrcoef(all_returns["Stock A"], all_returns["Stock E"])[0, 1])
+
+dates = pd.bdate_range(start="2023-01-02", periods=DAYS)
+table = pd.DataFrame(all_prices, index=dates)                    # which dictionary holds the prices?
+
+print(table.shape)
+print(table.head(3).round(2))
+print(table.tail(2).round(2))
