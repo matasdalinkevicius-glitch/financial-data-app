@@ -19,40 +19,34 @@ CRASH_START = 400
 CRASH_DAYS = 20
 CRASH_PUSH = 1
 
-rng = np.random.default_rng(42)
-all_prices = {}
-all_returns={}
-market=rng.standard_normal(DAYS)
-crash_end= CRASH_START + CRASH_DAYS
-market[CRASH_START:crash_end] -= CRASH_PUSH
+def generate_prices(seed=42):
 
-for name in assets:
-    settings = assets[name]
+    rng = np.random.default_rng(seed)
+    all_prices = {}
+    market=rng.standard_normal(DAYS)
+    crash_end= CRASH_START + CRASH_DAYS
+    market[CRASH_START:crash_end] -= CRASH_PUSH
 
-    daily_growth = settings["yearly_growth"] / TRADING_DAYS
-    daily_volatility = settings["yearly_volatility"] / (TRADING_DAYS**0.5)
+    for name in assets:
+        settings = assets[name]
 
-    weight = settings["market_weight"]
-    own = rng.standard_normal(DAYS)
-    draws = weight * market + (1 - weight**2)**0.5 * own
+        daily_growth = settings["yearly_growth"] / TRADING_DAYS
+        daily_volatility = settings["yearly_volatility"] / (TRADING_DAYS**0.5)
 
-    returns = daily_growth + daily_volatility * draws
-    prices = 100 * np.cumprod(1 + returns)
+        weight = settings["market_weight"]
+        own = rng.standard_normal(DAYS)
+        draws = weight * market + (1 - weight**2)**0.5 * own
 
-    all_prices[name] = prices
-    all_returns[name]= returns
+        returns = daily_growth + daily_volatility * draws
+        prices = 100 * np.cumprod(1 + returns)
 
-    measured_volatility = returns.std() * TRADING_DAYS**0.5
-    print(name, round(measured_volatility, 3), round(prices[-1], 2))
-    crash_fall = prices[crash_end - 1] / prices[CRASH_START - 1] - 1
-    print("   crash:", round(crash_fall * 100, 1), "%")
-    
-print(np.corrcoef(all_returns["Stock A"], all_returns["Stock B"])[0, 1])
-print(np.corrcoef(all_returns["Stock A"], all_returns["Stock E"])[0, 1])
+        all_prices[name] = prices
+        
+    dates = pd.bdate_range(start="2023-01-02", periods=DAYS)
+    table = pd.DataFrame(all_prices, index=dates)
+    return table
 
-dates = pd.bdate_range(start="2023-01-02", periods=DAYS)
-table = pd.DataFrame(all_prices, index=dates)                    # which dictionary holds the prices?
-
-print(table.shape)
-print(table.head(3).round(2))
-print(table.tail(2).round(2))
+if __name__ == "__main__":
+    table = generate_prices()
+    print(table.shape)
+    print(table.tail(1).round(2))
