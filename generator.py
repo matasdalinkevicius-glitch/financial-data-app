@@ -14,6 +14,8 @@ TRADING_DAYS=252
 DAYS= 3 * TRADING_DAYS
 rng = np.random.default_rng(42)
 all_prices = {}
+all_returns={}
+market=rng.standard_normal(DAYS)
 
 for name in assets:
     settings = assets[name]
@@ -21,11 +23,18 @@ for name in assets:
     daily_growth = settings["yearly_growth"] / TRADING_DAYS
     daily_volatility = settings["yearly_volatility"] / (TRADING_DAYS**0.5)
 
-    draws = rng.standard_normal(DAYS)
+    weight = settings["market_weight"]
+    own = rng.standard_normal(DAYS)
+    draws = weight * market + (1 - weight**2)**0.5 * own
+
     returns = daily_growth + daily_volatility * draws
     prices = 100 * np.cumprod(1 + returns)
 
     all_prices[name] = prices
+    all_returns[name]= returns
 
-    measured = returns.std() * TRADING_DAYS**0.5
-    print(name, round(measured, 3), round(prices[-1], 2))
+    measured_volatility = returns.std() * TRADING_DAYS**0.5
+    print(name, round(measured_volatility, 3), round(prices[-1], 2))
+    
+print(np.corrcoef(all_returns["Stock A"], all_returns["Stock B"])[0, 1])
+print(np.corrcoef(all_returns["Stock A"], all_returns["Stock E"])[0, 1])
