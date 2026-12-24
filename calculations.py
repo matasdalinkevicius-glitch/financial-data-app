@@ -14,6 +14,10 @@ def worst_drop(prices):
     drop = (prices - peak) / peak 
     return drop.min()
 
+def correlations(prices):
+    returns = daily_returns(prices)
+    return returns.corr()
+
 if __name__ == "__main__":
     from generator import generate_prices
 
@@ -23,3 +27,4 @@ if __name__ == "__main__":
     test = pd.Series([100, 80, 120, 90, 150, 105, 130])
     print(worst_drop(test))
     print(worst_drop(table).round(3))
+    print(correlations(table).round(2))
