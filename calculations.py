@@ -18,6 +18,12 @@ def correlations(prices):
     returns = daily_returns(prices)
     return returns.corr()
 
+def portfolio_value(prices, holdings):
+    shares = pd.Series(holdings)
+    owned = prices[shares.index]
+    values = shares * owned
+    return values.sum(axis=1)
+
 if __name__ == "__main__":
     from generator import generate_prices
 
@@ -28,3 +34,5 @@ if __name__ == "__main__":
     print(worst_drop(test))
     print(worst_drop(table).round(3))
     print(correlations(table).round(2))
+    small = pd.DataFrame({"Stock A": [100, 110, 99], "Stock B": [50, 50, 60]})
+    print(portfolio_value(small, {"Stock A": 3, "Stock B": 10}))
