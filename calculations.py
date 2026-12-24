@@ -14,6 +14,11 @@ def worst_drop(prices):
     drop = (prices - peak) / peak 
     return drop.min()
 
+def yearly_growth(prices):
+    years = (len(prices) - 1) / TRADING_DAYS
+    total = prices.iloc[-1] / prices.iloc[0]
+    return total**(1/years) - 1
+
 def correlations(prices):
     returns = daily_returns(prices)
     return returns.corr()
@@ -51,3 +56,6 @@ if __name__ == "__main__":
     weights = portfolio_weights(small, {"Stock A": 3, "Stock B": 10})
     print(weights.round(3))
     print("Biggest holding:", weights.idxmax(), weights.max().round(3))
+    two_years = pd.Series([100] * 504 + [121])
+    print(yearly_growth(two_years).round(3))
+    print(yearly_growth(table).round(3))
