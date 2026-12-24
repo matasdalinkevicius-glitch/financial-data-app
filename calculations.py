@@ -24,6 +24,13 @@ def portfolio_value(prices, holdings):
     values = shares * owned
     return values.sum(axis=1)
 
+def portfolio_weights(prices, holdings):
+    shares = pd.Series(holdings)
+    latest = prices[shares.index].iloc[-1]
+    values = latest * shares
+    return values / values.sum()
+
+
 if __name__ == "__main__":
     from generator import generate_prices
 
@@ -34,10 +41,13 @@ if __name__ == "__main__":
     # print(worst_drop(test))
     # print(worst_drop(table).round(3))
     # print(correlations(table).round(2))
-    # small = pd.DataFrame({"Stock A": [100, 110, 99], "Stock B": [50, 50, 60]})
+    small = pd.DataFrame({"Stock A": [100, 110, 99], "Stock B": [50, 50, 60]})
     # print(portfolio_value(small, {"Stock A": 3, "Stock B": 10}))
 
     a_and_d = portfolio_value(table, {"Stock A": 10, "Stock D": 10})
     a_and_e = portfolio_value(table, {"Stock A": 10, "Stock E": 10})
     print("A and D:", yearly_volatility(a_and_d).round(3), worst_drop(a_and_d).round(3))
     print("A and E:", yearly_volatility(a_and_e).round(3), worst_drop(a_and_e).round(3))
+    weights = portfolio_weights(small, {"Stock A": 3, "Stock B": 10})
+    print(weights.round(3))
+    print("Biggest holding:", weights.idxmax(), weights.max().round(3))
