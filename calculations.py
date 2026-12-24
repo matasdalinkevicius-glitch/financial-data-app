@@ -19,6 +19,10 @@ def yearly_growth(prices):
     total = prices.iloc[-1] / prices.iloc[0]
     return total**(1/years) - 1
 
+def sharpe_ratio(prices, risk_free=0.02):
+    average = daily_returns(prices).mean() * TRADING_DAYS
+    return (average - risk_free) / yearly_volatility(prices)
+
 def correlations(prices):
     returns = daily_returns(prices)
     return returns.corr()
@@ -59,3 +63,4 @@ if __name__ == "__main__":
     two_years = pd.Series([100] * 504 + [121])
     print(yearly_growth(two_years).round(3))
     print(yearly_growth(table).round(3))
+    print(sharpe_ratio(table).round(2))
