@@ -1,7 +1,7 @@
 import streamlit as st
 
 from generator import generate_prices
-from calculations import portfolio_value, yearly_volatility, worst_drop
+from calculations import portfolio_value, yearly_volatility, worst_drop, portfolio_weights
 
 st.title("My portfolio")
 st.caption("All prices are made up")
@@ -27,3 +27,10 @@ left.metric("Yearly volatility", f"{volatility:.1%}")
 right.metric("Worst drop", f"{wdrop:.1%}")
 
 st.line_chart(value)
+
+weights = portfolio_weights(prices, holdings)
+st.subheader("How your money is split")
+st.bar_chart(weights)
+biggest = weights.idxmax()
+share = weights.max()
+st.write(f"Your biggest holding is {biggest}, with {share:.1%} of your money.")
