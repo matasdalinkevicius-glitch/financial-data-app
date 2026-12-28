@@ -1,7 +1,7 @@
 import streamlit as st
 
 from generator import generate_prices
-from calculations import portfolio_value, yearly_volatility, worst_drop, portfolio_weights
+from calculations import portfolio_value, yearly_volatility, worst_drop, portfolio_weights, correlations
 
 st.title("My portfolio")
 st.caption("All prices are made up")
@@ -34,3 +34,9 @@ st.bar_chart(weights)
 biggest = weights.idxmax()
 share = weights.max()
 st.write(f"Your biggest holding is {biggest}, with {share:.1%} of your money.")
+
+if len(chosen) >= 2:
+    st.subheader("How your holdings move together")
+    together = correlations(prices[chosen])
+    st.dataframe(together.round(2))
+    st.caption("1 = move together, 0 = no clear link, -1 = move in opposite directions")
