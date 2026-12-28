@@ -8,20 +8,22 @@ st.caption("All prices are made up")
 
 prices = generate_prices()
 
-chosen = st.multiselect("Choose your holdings:", prices.columns, default=["Stock A", "Stock E"])
-holdings = {}
-for name in chosen:
-    holdings[name] = st.number_input(f"Shares of {name}", min_value=0, value=10)
+with st.sidebar:
+    chosen = st.multiselect("Choose your holdings:", prices.columns, default=["Stock A", "Stock E"])
+    holdings = {}
+    for name in chosen:
+        holdings[name] = st.number_input(f"Shares of {name}", min_value=0, value=10)
 
 if sum(holdings.values()) == 0:
     st.info("Enter at least one share to see your portfolio.")
     st.stop()
 
 value = portfolio_value(prices, holdings)
-st.line_chart(value)
 
 volatility = yearly_volatility(value)
 wdrop = worst_drop(value)
 left, right = st.columns(2)
 left.metric("Yearly volatility", f"{volatility:.1%}")
 right.metric("Worst drop", f"{wdrop:.1%}")
+
+st.line_chart(value)
