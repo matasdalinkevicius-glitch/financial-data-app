@@ -3,6 +3,8 @@ import streamlit as st
 from generator import generate_prices
 from calculations import portfolio_value, yearly_volatility, worst_drop, portfolio_weights, correlations
 
+st.set_page_config(page_title="My portfolio")
+
 st.title("My portfolio")
 st.caption("All prices are made up")
 

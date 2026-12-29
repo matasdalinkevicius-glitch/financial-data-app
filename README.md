@@ -19,3 +19,5 @@ python3 -m streamlit run app.py
 
 I built this while learning Python, using AI as a tutor and for the page layout.
 
+[Try the app](https://matas-financial-app.streamlit.app)
+
